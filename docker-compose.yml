@@ -66,9 +66,9 @@ services:
     container_name: gateway-service
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "3009:3009"
     environment:
-      PORT: 3000
+      PORT: 3009
       EQUIPOS_SERVICE: http://equipos-service:3001
       PARTIDOS_SERVICE: http://partidos-service:3003
       CLASIFICACION_SERVICE: http://clasificacion-service:3002
