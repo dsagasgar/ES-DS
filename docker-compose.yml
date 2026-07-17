@@ -11,6 +11,7 @@ services:
       - "3307:3306"
     volumes:
       - mysql_equipos_data:/var/lib/mysql
+      - ./db/equipos.sql:/docker-entrypoint-initdb.d/equipos.sql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppasswordpassword"]
       interval: 10s
@@ -30,6 +31,7 @@ services:
       - "3309:3306"
     volumes:
       - mysql_partidos_data:/var/lib/mysql
+      - ./db/partidos.sql:/docker-entrypoint-initdb.d/partidos.sql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppasswordpassword"]
       interval: 10s
@@ -49,6 +51,7 @@ services:
       - "3308:3306"
     volumes:
       - mysql_clasificacion_data:/var/lib/mysql
+      - ./db/clasificacion.sql:/docker-entrypoint-initdb.d/clasificacion.sql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppasswordpassword"]
       interval: 10s
@@ -66,9 +69,9 @@ services:
       - "3000:3000"
     environment:
       PORT: 3000
-      EQUIPOS_SERVICE: http://localhost:3001
-      PARTIDOS_SERVICE: http://localhost:3003
-      CLASIFICACION_SERVICE: http://localhost:3002
+      EQUIPOS_SERVICE: http://equipos-service:3001
+      PARTIDOS_SERVICE: http://partidos-service:3003
+      CLASIFICACION_SERVICE: http://clasificacion-service:3002
     depends_on:
       - equipos-service
       - partidos-service

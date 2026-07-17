@@ -2,8 +2,11 @@
 
 echo "Esperando base de datos..."
 
-npx prisma migrate deploy
-
+until npx prisma db pull > /dev/null 2>&1
+do
+    echo "Base de datos no lista..."
+    sleep 3
+done
 echo "Iniciando equipos-service..."
 
 npm start
