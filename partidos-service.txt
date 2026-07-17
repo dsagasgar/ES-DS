@@ -1,0 +1,11 @@
+DB
+
+endpoints
+
+get /partidos/estadios
+
+get /partidos/:fase
+
+get /partidos/equipo/:id_team
+
+get /partidos/:id

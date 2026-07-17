@@ -1,0 +1,134 @@
+services:
+
+  mysql-equipos:
+    image: mysql:8.4
+    container_name: equipos-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: passwordpassword
+      MYSQL_DATABASE: equiposdb
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_equipos_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppasswordpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - mundial-network
+
+  mysql-partidos:
+    image: mysql:8.4
+    container_name: partidos-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: passwordpassword
+      MYSQL_DATABASE: partidosdb
+    ports:
+      - "3309:3306"
+    volumes:
+      - mysql_partidos_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppasswordpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - mundial-network
+
+  mysql-clasificacion:
+    image: mysql:8.4
+    container_name: clasificacion-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: passwordpassword
+      MYSQL_DATABASE: clasificaciondb
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_clasificacion_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppasswordpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - mundial-network
+
+  gateway-service:
+    build: ./gateway-service
+    image: gateway-service:v1
+    container_name: gateway-service
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      EQUIPOS_SERVICE: http://localhost:3001
+      PARTIDOS_SERVICE: http://localhost:3003
+      CLASIFICACION_SERVICE: http://localhost:3002
+    depends_on:
+      - equipos-service
+      - partidos-service
+      - clasificacion-service
+    networks:
+      - mundial-network
+
+
+  equipos-service:
+    build: ./equipos-service
+    image: mundial-app/equipos-service:v1
+    container_name: equipos-service
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      DATABASE_URL: mysql://root:passwordpassword@mysql-equipos:3306/equiposdb
+    depends_on:
+      - mysql-equipos
+    networks:
+      - mundial-network
+
+
+  clasificacion-service:
+    build: ./clasificacion-service
+    image: mundial-app/clasificacion-service:v1
+    container_name: clasificacion-service
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+      DATABASE_URL: mysql://root:passwordpassword@mysql-clasificacion:3306/clasificaciondb
+    depends_on:
+      - mysql-clasificacion
+    networks:
+      - mundial-network
+
+
+  partidos-service:
+    build: ./partidos-service
+    image: mundial-app/partidos-service:v1
+    container_name: partidos-service
+    restart: unless-stopped
+    ports:
+      - "3003:3003"
+    environment:
+      PORT: 3003
+      DATABASE_URL: mysql://root:passwordpassword@mysql-partidos:3306/partidosdb
+    depends_on:
+      - mysql-partidos
+    networks:
+      - mundial-network
+
+volumes:
+  mysql_equipos_data:
+  mysql_partidos_data:
+  mysql_clasificacion_data:
+
+networks:
+  mundial-network:
+    driver: bridge

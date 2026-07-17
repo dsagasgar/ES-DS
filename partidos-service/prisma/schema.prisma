@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model match_types {
+  id          String    @id @db.VarChar(10)
+  name        String    @db.VarChar(50)
+  description String?   @db.VarChar(255)
+  matches     matches[]
+}
+
+model matches {
+  id              Int          @id
+  api_id          String?      @db.VarChar(50)
+  home_team_id    Int?
+  away_team_id    Int?
+  home_score      Int?
+  away_score      Int?
+  home_scorers    String?      @db.Text
+  away_scorers    String?      @db.Text
+  match_group     String?      @db.VarChar(20)
+  matchday        Int?
+  local_date      DateTime?    @db.Timestamp(0)
+  stadium_id      Int?
+  finished        Boolean?
+  time_elapsed    String?      @db.VarChar(50)
+  match_type      String?      @db.VarChar(10)
+  home_team_label String?      @db.VarChar(100)
+  away_team_label String?      @db.VarChar(100)
+  stadiums        stadiums?    @relation(fields: [stadium_id], references: [id], onUpdate: NoAction, map: "matches_ibfk_1")
+  match_types     match_types? @relation(fields: [match_type], references: [id], onUpdate: NoAction, map: "matches_ibfk_2")
+
+  @@index([match_type], map: "match_type")
+  @@index([stadium_id], map: "stadium_id")
+}
+
+model stadiums {
+  id        Int       @id
+  name      String    @db.VarChar(100)
+  fifa_name String    @db.VarChar(100)
+  city      String    @db.VarChar(100)
+  country   String    @db.VarChar(100)
+  capacity  Int
+  region    String    @db.VarChar(50)
+  matches   matches[]
+}

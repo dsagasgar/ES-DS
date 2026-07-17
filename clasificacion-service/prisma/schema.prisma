@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model best_third_ranking {
+  id              Int     @id
+  team_id         Int     @unique(map: "team_id")
+  original_group  String  @db.VarChar(5)
+  ranking         Int
+  played          Int     @default(0)
+  won             Int     @default(0)
+  drawn           Int     @default(0)
+  lost            Int     @default(0)
+  goals_for       Int     @default(0)
+  goals_against   Int     @default(0)
+  goal_difference Int     @default(0)
+  points          Int     @default(0)
+  qualified       Boolean @default(false)
+}
+
+model fair_play_points {
+  id               Int @id
+  team_id          Int
+  match_id         Int
+  yellow_cards     Int @default(0)
+  red_cards        Int @default(0)
+  yellow_red_cards Int @default(0)
+  fair_play_score  Int @default(0)
+
+  @@unique([team_id, match_id], map: "team_id")
+}
+
+model group_standings {
+  id                   Int     @id
+  match_group          String  @db.VarChar(5)
+  team_id              Int
+  position             Int
+  played               Int     @default(0)
+  won                  Int     @default(0)
+  drawn                Int     @default(0)
+  lost                 Int     @default(0)
+  goals_for            Int     @default(0)
+  goals_against        Int     @default(0)
+  goal_difference      Int     @default(0)
+  points               Int     @default(0)
+  qualification_status String? @db.VarChar(20)
+
+  @@unique([match_group, team_id], map: "match_group")
+}

@@ -1,0 +1,6 @@
+db
+docker exec -i equipos-test mysql -u root -p equiposdb < equipos.sql
+endpoints
+get /equipos/teams
+get /equipos/teams/:id
+get /equipos/players/:id_team

@@ -1,0 +1,9 @@
+DB
+
+endpoints
+
+get /clasificacion/grupos
+
+get /clasificacion/grupos/:id
+
+get /clasificacion/mejores-terceros

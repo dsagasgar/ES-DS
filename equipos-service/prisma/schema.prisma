@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Team {
+  id         Int     @id
+  name       String  @db.VarChar(100)
+  fifaCode   String  @unique(map: "fifa_code") @map("fifa_code") @db.VarChar(10)
+  iso2       String  @db.VarChar(5)
+  matchGroup String  @map("match_group") @db.VarChar(5)
+  flagUrl    String? @map("flag_url") @db.VarChar(255)
+
+  @@map("teams")
+}
+
+model Player {
+  id     Int    @id
+  name   String @db.VarChar(100)
+  teamId Int?   @map("team_id")
+
+  @@map("players")
+}

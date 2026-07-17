@@ -1,0 +1,4 @@
+gateway 3000
+servicio equipos 3001
+servicio clasificacion 3002
+servicio partidos 3003
